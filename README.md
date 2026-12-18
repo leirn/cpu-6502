@@ -48,18 +48,37 @@ cpu.disassemble(&machine, &mut line).unwrap(); // nestest log style
 
 ## Tests
 
-Per-instruction tests come from
-[SingleStepTests/65x02](https://github.com/SingleStepTests/65x02). The
-runner compares registers, memory and every bus access, cycle by cycle:
+`cargo test` runs the unit tests and the interrupt tests (IRQ masking,
+CLI/SEI latency, NMI edge detection, BRK and its NMI hijacking, RTI, reset,
+branch IRQ delay).
 
-```sh
-SST_DIR=path/to/65x02/6502/v1 cargo test --release -- --ignored --nocapture
-SST_DIR=path/to/65x02/nes6502/v1 SST_VARIANT=2a03 cargo test --release -- --ignored --nocapture
-```
+The conformance suites are not stored in this repository (they are large,
+and Klaus Dormann's tests are GPL-3.0). `scripts/fetch-test-data.sh` downloads
+them into `test-data/`, pinned to fixed commits:
 
-Both suites pass entirely (2,420,000 tests each), except 14 opcodes that are
-skipped on purpose: the 12 JAM opcodes, and ANE / LXA, whose result depends
-on an unstable "magic" constant ($FF here, $EE in the test files).
+- [Klaus Dormann's](https://github.com/Klaus2m5/6502_65C02_functional_tests)
+  functional test, and his decimal test (assembled with cc65, so it needs
+  `ca65` and `ld65`):
+
+  ```sh
+  cargo test --release --test klaus -- --ignored
+  ```
+
+- [SingleStepTests/65x02](https://github.com/SingleStepTests/65x02), which
+  compare registers, memory and every bus access, cycle by cycle. A subset
+  of 18 opcodes by default, all of them with `SST_ALL=1`:
+
+  ```sh
+  SST_DIR=test-data/sst/6502 cargo test --release --test single_step -- --ignored --nocapture
+  SST_DIR=test-data/sst/nes6502 SST_VARIANT=2a03 cargo test --release --test single_step -- --ignored --nocapture
+  ```
+
+CI runs all of the above, with the SingleStepTests subset.
+
+Both full SingleStepTests suites pass (2,420,000 tests each), except 14
+opcodes that are skipped on purpose: the 12 JAM opcodes, and ANE / LXA, whose
+result depends on an unstable "magic" constant ($FF here, $EE in the test
+files).
 
 ## License
 

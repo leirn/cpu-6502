@@ -19,3 +19,24 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
+
+  # Klaus Dormann's functional and decimal tests, and a subset of
+  # SingleStepTests for both variants (see scripts/fetch-test-data.sh).
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install cc65 (assembles the decimal test)
+        run: sudo apt-get update && sudo apt-get install -y cc65
+      - uses: actions/cache@v4
+        with:
+          path: test-data
+          key: test-data-${{ hashFiles('scripts/fetch-test-data.sh') }}
+      - run: scripts/fetch-test-data.sh
+      - name: Klaus Dormann tests
+        run: cargo test --release --test klaus -- --ignored
+      - name: SingleStepTests, NMOS
+        run: SST_DIR=test-data/sst/6502 cargo test --release --test single_step -- --ignored --nocapture
+      - name: SingleStepTests, Ricoh 2A03
+        run: SST_DIR=test-data/sst/nes6502 SST_VARIANT=2a03 cargo test --release --test single_step -- --ignored --nocapture
