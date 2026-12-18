@@ -1,0 +1,14 @@
+[package]
+name = "cpu-6502"
+version = "0.1.0"
+edition = "2024"
+description = "Bus-agnostic MOS 6502 / Ricoh 2A03 CPU core"
+repository = "https://github.com/leirn/cpu-6502"
+readme = "README.md"
+keywords = ["emulator", "6502", "cpu", "nes"]
+categories = ["emulators", "no-std"]
+
+[dependencies]
+
+[dev-dependencies]
+serde_json = "1"
